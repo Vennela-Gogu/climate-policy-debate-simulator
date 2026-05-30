@@ -1,0 +1,13 @@
+{
+  "country": "USA",
+  "policies": [
+    {
+      "title": "Carbon Tax Policy",
+      "content": "The USA proposes carbon taxes to reduce fossil fuel emissions."
+    },
+    {
+      "title": "Clean Energy Investment",
+      "content": "Investment in solar and wind energy is increasing."
+    }
+  ]
+}
