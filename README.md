@@ -2,60 +2,48 @@
 
 ## Overview
 
-Climate Policy Debate Simulator is a FastAPI-based application that simulates climate policy debates using a Large Language Model (LLM) powered by Ollama. The system uses a simple Retrieval-Augmented Generation (RAG) approach to retrieve relevant climate policy documents and generate debate arguments based on the selected topic.
+Climate Policy Debate Simulator is a FastAPI-based web application that simulates a multi-agent climate policy debate using a local Large Language Model (LLM) through Ollama.
 
-The application includes:
-
-* FastAPI backend
-* Ollama LLM integration
-* Policy document retrieval (RAG)
-* Multi-round debate simulation
-* Simple web-based frontend
-* Dockerized deployment
+The application loads policy documents for the USA, EU, and China, retrieves country-specific policy information, and generates AI-powered debate responses for multiple rounds.
 
 ---
 
 ## Features
 
-* Retrieve relevant climate policy documents based on a debate topic
-* Generate AI-powered climate policy arguments
-* Simulate multiple debate rounds with alternating support and oppose positions
-* REST API endpoints for policy retrieval and debate generation
-* Simple browser-based user interface
-* Fully containerized using Docker Compose
+- Multi-agent climate policy debate (USA, EU, China)
+- Retrieval-Augmented Generation (RAG) using country policy documents
+- FastAPI REST API
+- Ollama local LLM integration
+- Simple browser-based frontend
+- Dockerized deployment using Docker Compose
 
 ---
 
 ## Project Structure
 
-
 climate-policy-debate-simulator/
 │
 ├── agents/
 │   └── debater.py
-│
 ├── core/
 │   └── rag_service.py
-│
 ├── data/
 │   └── policies/
 │       ├── usa_policy.json
-│       ├── china_policy.json
-│       └── eu_policy.json
-│
+│       ├── eu_policy.json
+│       └── china_policy.json
 ├── static/
 │   ├── index.html
 │   ├── script.js
 │   └── style.css
-│
-|__tests
-|    |--test_debater.py
-|    
+├── tests/
+│   └── test_debate.py
 ├── main.py
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
-└── .env.example
+├── .env.example
+└── README.md
 
 
 ---
@@ -64,46 +52,50 @@ climate-policy-debate-simulator/
 
 ### 1. Clone the Repository
 
-
 git clone https://github.com/Vennela-Gogu/climate-policy-debate-simulator.git
+
 cd climate-policy-debate-simulator
 
-### 2. Start Services
+---
 
+### 2. Configure Environment
+
+Create a `.env` file from `.env.example`.
+
+Example:
+
+OLLAMA_BASE_URL=http://ollama:11434
+LLM_MODEL_NAME=mistral
+
+---
+
+### 3. Start the Application
 
 docker-compose up --build -d
 
+---
 
-### 3. Pull Ollama Model
+### 4. Download the LLM (First Run Only)
 
+docker exec -it ollama ollama pull mistral
 
-If the model is not already available:
+The downloaded model is stored inside the mounted `ollama_data` volume and does not need to be downloaded again unless the volume is deleted.
 
+---
 
-docker exec -it ollama ollama pull llama3
+### 5. Access the Application
 
-This step is required only on the first run. The model is persisted in the ollama_data volume and does not need to be downloaded again unless the volume is removed.
-
-
-### 4. Verify Services
-
-Health Check:
-
-
-http://localhost:8000/health
-
-
-Swagger Documentation:
-
-
-http://localhost:8000/docs
-
-
-Frontend:
-
+Frontend
 
 http://localhost:8000
 
+Swagger API
+
+http://localhost:8000/docs
+
+Health Check
+
+http://localhost:8000/health
 
 ---
 
@@ -113,87 +105,82 @@ http://localhost:8000
 
 Returns application health status.
 
-Example Response:
-
+Example Response
 
 {
   "status": "healthy"
 }
 
+---
+
+### GET /policies/{country_code}
+
+Returns the policy document for a specific country.
+
+Example
+
+GET /policies/usa
+GET /policies/eu
+GET /policies/china
 
 ---
 
-### GET /policies
+### POST /debate/start
 
-Retrieve policies relevant to a topic.
+Starts a multi-agent climate policy debate.
 
-Example:
-
-
-GET /policies?topic=solar
-
-
----
-
-### POST /debate
-
-Generate a multi-round debate.
-
-Request:
-
+Example Request
 
 {
-  "topic": "solar",
-  "rounds": 3
+  "topic": "Solar Energy",
+  "rounds": 2
 }
 
-
-Response:
-
+Example Response
 
 {
-  "topic": "solar",
-  "rounds": 3,
-  "transcript": [...]
+  "topic": "Solar Energy",
+  "rounds": 2,
+  "transcript": [
+    {
+      "round": 1,
+      "agent": "USA",
+      "stance": "supportive",
+      "message": "...",
+      "timestamp": "2026-05-29T16:46:42.970610"
+    }
+  ]
 }
-
 
 ---
 
 ## Frontend Usage
 
-1. Open:
-
-
-http://localhost:8000
-
-
+1. Open the application in your browser.
 2. Enter a debate topic.
-3. Select the number of debate rounds.
+3. Enter the number of rounds.
 4. Click **Start Debate**.
-5. Review the generated debate transcript.
+5. View the generated debate transcript for USA, EU, and China.
 
 ---
 
 ## Technologies Used
 
-* Python 3.11
-* FastAPI
-* Ollama
-* Docker
-* HTML
-* CSS
-* JavaScript
+- Python 3.11
+- FastAPI
+- Ollama
+- Docker & Docker Compose
+- HTML
+- CSS
+- JavaScript
 
 ---
 
-## Sample Topics
+## Sample Debate Topics
 
-* Solar Energy
-* Renewable Energy
-* Carbon Tax
-* Climate Neutrality
-* Green Infrastructure
-
----
-
+- Solar Energy
+- Renewable Energy
+- Carbon Tax
+- Electric Vehicles
+- Climate Neutrality
+- Green Infrastructure

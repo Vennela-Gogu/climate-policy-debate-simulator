@@ -9,6 +9,12 @@ services:
     volumes:
       - ./ollama_data:/root/.ollama
 
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434"]
+      interval: 5s
+      timeout: 10s
+      retries: 5
+
   api:
     build: .
     container_name: climate-debate-api

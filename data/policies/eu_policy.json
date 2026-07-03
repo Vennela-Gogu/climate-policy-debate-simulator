@@ -1,9 +1,16 @@
 {
   "country": "EU",
-  "policies": [
-    {
-      "title": "Green Deal",
-      "content": "The EU Green Deal focuses on climate neutrality by 2050."
-    }
+  "key_positions": [
+    "Supports aggressive emissions reduction targets under the European Green Deal.",
+    "Promotes renewable energy expansion across all member states.",
+    "Advocates for strict carbon pricing and environmental regulations.",
+    "Supports sustainable transportation and green infrastructure investments.",
+    "Encourages international climate cooperation and accountability."
+  ],
+  "red_lines": [
+    "Will not weaken climate targets for short-term economic gains.",
+    "Opposes continued large-scale dependence on fossil fuels.",
+    "Rejects delays in implementing carbon neutrality commitments.",
+    "Will not compromise environmental protections for industrial expansion."
   ]
 }

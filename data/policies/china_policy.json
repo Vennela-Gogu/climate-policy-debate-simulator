@@ -1,9 +1,16 @@
 {
   "country": "China",
-  "policies": [
-    {
-      "title": "Industrial Emission Control",
-      "content": "China aims to reduce industrial pollution using stricter regulations."
-    }
+  "key_positions": [
+    "Supports a balanced transition toward renewable energy while maintaining economic growth.",
+    "Invests heavily in solar, hydro, and electric vehicle technologies.",
+    "Promotes international cooperation on climate initiatives.",
+    "Supports gradual emissions reductions based on national development needs.",
+    "Expands green manufacturing and clean technology innovation."
+  ],
+  "red_lines": [
+    "Will not accept climate policies that restrict national economic development.",
+    "Opposes unequal climate obligations between developed and developing countries.",
+    "Rejects external interference in domestic energy policy decisions.",
+    "Will not commit to measures that threaten industrial stability."
   ]
 }

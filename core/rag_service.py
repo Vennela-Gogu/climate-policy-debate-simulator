@@ -1,50 +1,28 @@
 import json
 import os
 
-POLICY_DIR = "data/policies"
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+POLICY_DIR = os.path.join(BASE_DIR, "data", "policies")
 
 
-def load_policies():
-    all_policies = []
+def load_country_policy(country_code: str):
 
-    for filename in os.listdir(POLICY_DIR):
-        if filename.endswith(".json"):
+    filename = f"{country_code.lower()}_policy.json"
 
-            filepath = os.path.join(POLICY_DIR, filename)
+    filepath = os.path.join(POLICY_DIR, filename)
 
-            with open(filepath, "r") as file:
-                data = json.load(file)
-                all_policies.append(data)
+    if not os.path.exists(filepath):
+        return {
+            "error": "Policy file not found"
+        }
 
-    return all_policies
+    try:
+        with open(filepath, "r", encoding="utf-8") as file:
+            return json.load(file)
 
-
-def retrieve_relevant_policies(topic: str):
-
-    topic = topic.lower()
-
-    policies = load_policies()
-
-    matched = []
-
-    for country_data in policies:
-
-        matched_items = []
-
-        for policy in country_data["policies"]:
-
-            content = policy["content"].lower()
-            title = policy["title"].lower()
-
-            if topic in content or topic in title:
-
-                matched_items.append(policy)
-
-        if matched_items:
-
-            matched.append({
-                "country": country_data["country"],
-                "policies": matched_items
-            })
-
-    return matched
+    except Exception as e:
+        return {
+            "error": str(e)
+        }

@@ -1,13 +1,16 @@
 {
   "country": "USA",
-  "policies": [
-    {
-      "title": "Carbon Tax Policy",
-      "content": "The USA proposes carbon taxes to reduce fossil fuel emissions."
-    },
-    {
-      "title": "Clean Energy Investment",
-      "content": "Investment in solar and wind energy is increasing."
-    }
+  "key_positions": [
+    "Strongly supports the goals of the Paris Agreement to limit global warming.",
+    "Invests heavily in renewable energy sources like solar and wind through federal incentives.",
+    "Promotes the development and adoption of electric vehicles.",
+    "Supports clean energy innovation and private sector partnerships.",
+    "Encourages carbon capture and advanced climate technologies."
+  ],
+  "red_lines": [
+    "Will not agree to binding emissions cuts without commitments from all major economies.",
+    "Opposes unilateral carbon tariffs that could harm international trade relationships.",
+    "Rejects policies that significantly damage economic competitiveness.",
+    "Avoids excessive regulations that may hurt domestic industries."
   ]
 }

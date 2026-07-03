@@ -1,11 +1,11 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-
-from core.rag_service import retrieve_relevant_policies
 from agents.debater import generate_argument
 
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from core.rag_service import load_country_policy
+from datetime import datetime
 
 app = FastAPI()
 
@@ -29,41 +29,65 @@ def health():
     }
 
 
-@app.get("/policies")
-def get_policies(topic: str):
-    policies = retrieve_relevant_policies(topic)
+@app.get("/policies/{country_code}")
+def get_policy(country_code: str):
 
-    return {
-        "topic": topic,
-        "matched_policies": policies
-    }
+    return load_country_policy(country_code)
 
 
-@app.post("/debate")
-def debate(request: DebateRequest):
-
-    context_docs = retrieve_relevant_policies(request.topic)
+@app.post("/debate/start")
+def start_debate(request: DebateRequest):
 
     transcript = []
 
+    agents = [
+        "USA",
+        "EU",
+        "China"
+    ]
+    stances = {
+        "USA": "supportive",
+        "EU": "neutral",
+        "China": "opposed"
+    }
+
     for round_num in range(1, request.rounds + 1):
 
-        stance = "support" if round_num % 2 != 0 else "oppose"
+        for agent in agents:
 
-        argument = generate_argument(
-            topic=request.topic,
-            stance=stance,
-            context_docs=context_docs
-        )
+            context_docs = load_country_policy(agent.lower())
 
-        transcript.append({
-            "round": round_num,
-            "stance": stance,
-            "argument": argument
-        })
+            print(f"Generating for {agent}...")
+
+            message = generate_argument(
+                topic=request.topic,
+                country=agent,
+                stance=stances[agent],
+                context_docs=context_docs
+            )
+            print("Argument generated")
+            
+
+            transcript.append({
+
+                "round": round_num,
+
+                "agent": agent,
+
+                "stance": stances[agent],
+
+                "message": message,
+
+                "timestamp": datetime.utcnow().isoformat()
+
+            })
 
     return {
+
         "topic": request.topic,
+
         "rounds": request.rounds,
+
         "transcript": transcript
+
     }

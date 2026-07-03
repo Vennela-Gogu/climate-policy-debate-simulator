@@ -6,39 +6,69 @@ startBtn.addEventListener("click", async () => {
     const topic = document.getElementById("topic").value;
     const rounds = parseInt(document.getElementById("rounds").value);
 
-    transcript.innerHTML = "Starting debate...\n\n";
+    if (!topic || !rounds) {
+        alert("Please enter topic and number of rounds.");
+        return;
+    }
 
-    
+    transcript.innerHTML = "<h3>Generating debate...</h3>";
 
-        try {
+    try {
 
-            const response = await fetch("/debate", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    topic: topic,
-                    rounds: rounds
-                })
-            });
+        const response = await fetch("/debate/start", {
 
-            const data = await response.json();
-            transcript.innerHTML = "";
+            method: "POST",
 
-            data.transcript.forEach(item => {
-                const formatted = item.argument.replace(/\n/g, "<br>");
-                transcript.innerHTML += `
-                    <h3>Round ${item.round} (${item.stance.toUpperCase()})</h3>
-                    <p>${formatted}</p>
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                topic: topic,
+
+                rounds: rounds
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        transcript.innerHTML = "";
+
+        data.transcript.forEach(item => {
+
+            transcript.innerHTML += `
+
+                <div style="margin-bottom:20px;">
+
+                    <h3>Round ${item.round}</h3>
+
+                    <p><b>Agent:</b> ${item.agent}</p>
+
+                    <p><b>Stance:</b> ${item.stance}</p>
+
+                    <p>${item.message.replace(/\n/g,"<br>")}</p>
+
+                    <small>${item.timestamp}</small>
+
                     <hr>
-                `;
 
-            });
+                </div>
 
-        } catch (error) {
+            `;
 
-            transcript.innerHTML += "Error generating debate.\n\n";
-        }
-    
+        });
+
+    }
+
+    catch(error){
+
+        transcript.innerHTML = "<h3>Error generating debate.</h3>";
+
+        console.log(error);
+
+    }
+
 });

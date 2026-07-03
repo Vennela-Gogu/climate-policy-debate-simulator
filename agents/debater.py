@@ -1,54 +1,68 @@
+import os
 import requests
 
-OLLAMA_URL = "http://ollama:11434/api/generate"
+
+OLLAMA_URL = f"{os.getenv('OLLAMA_BASE_URL')}/api/generate"
+MODEL_NAME = os.getenv("LLM_MODEL_NAME")
 
 
-def generate_argument(topic, stance, context_docs):
+def generate_argument(topic, country, stance, context_docs):
 
-    context_text = ""
+    key_positions = "\n".join(
+        f"- {item}" for item in context_docs.get("key_positions", [])
+    )
 
-    for country_data in context_docs:
-
-        country = country_data["country"]
-
-        for policy in country_data["policies"]:
-
-            context_text += (
-                f"Country: {country}\n"
-                f"Policy Title: {policy['title']}\n"
-                f"Policy Content: {policy['content']}\n\n"
-            )
+    red_lines = "\n".join(
+        f"- {item}" for item in context_docs.get("red_lines", [])
+    )
 
     prompt = f"""
-You are participating in an international climate policy debate.
+You are representing {country} in an international climate policy debate.
 
-Topic: {topic}
+Debate Topic:
+{topic}
 
-Your Position: {stance}
+Your stance:
+{stance}
 
-Relevant Policy Context:
-{context_text}
 
-Generate a concise debate statement (150-250 words).
+Your country's key policy positions:
+{key_positions}
 
-If stance is SUPPORT:
-- Defend the topic.
+Your country's red lines:
+{red_lines}
 
-If stance is OPPOSE:
-- Criticize the topic.
-
-Use the policy context whenever relevant.
+Instructions:
+- Stay consistent with your country's policies.
+- Follow your assigned stance ({stance}).
+- Do not contradict your country's red lines.
+- Respond as an official delegate.
+- Keep the response professional and realistic.
+- Limit the response to around 60-80 words.
 """
 
     payload = {
-        "model": "llama3",
+        "model": MODEL_NAME,
         "prompt": prompt,
         "stream": False
     }
 
-    response = requests.post(OLLAMA_URL, json=payload)
+    try:
+        print("Sending request to Ollama...")
 
-    if response.status_code == 200:
-        return response.json()["response"]
+        response = requests.post(
+            OLLAMA_URL,
+            json=payload
+        )
 
-    return f"Ollama error: {response.text}"
+        print("STATUS:", response.status_code)
+        print("TEXT:", response.text[:200])
+
+        if response.status_code == 200:
+            return response.json()["response"]
+ 
+        return f"Ollama Error: {response.text}"
+
+    except Exception as e:
+        print("EXCEPTION:", str(e))
+        return f"Error: {str(e)}"
